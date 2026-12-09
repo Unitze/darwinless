@@ -1,0 +1,10 @@
+/.build/
+/out/
+__pycache__/
+*.ipa
+*.xip
+*.AppImage
+*.mobileprovision
+*.p12
+*.p8
+*.sdk/
