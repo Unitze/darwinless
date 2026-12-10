@@ -6,6 +6,17 @@
     let
       system = "x86_64-linux";
       pkgs = nixpkgs.legacyPackages.${system};
+      swiftVersion = "6.4.3";
+      swiftRelease = "swift-${swiftVersion}-RELEASE";
+      swiftToolchain = pkgs.runCommand "swift-toolchain-${swiftVersion}" {
+        src = pkgs.fetchurl {
+          url = "https://download.swift.org/swift-${swiftVersion}-release/ubuntu2404/${swiftRelease}/${swiftRelease}-ubuntu24.04.tar.gz";
+          hash = "sha256-lFbpW8v3OEnd5EyQ6UxuT3R/crNfcIket+qFYqKuogI=";
+        };
+      } ''
+        mkdir -p "$out"
+        tar -xzf "$src" -C "$out" --strip-components=1
+      '';
       xtoolVersion = "2.0.0-beta.2";
       xtoolImage = pkgs.appimageTools.extract {
         pname = "xtool";
@@ -28,6 +39,7 @@
         });
       };
       launch = pkgs.writeShellScript "darwinless-command" ''
+        export PATH="${swiftToolchain}/usr/bin:$PATH"
         if [ "$#" -eq 0 ]; then
           exec bash
         fi

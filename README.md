@@ -68,20 +68,25 @@ Swift.org does not publish an Arch-specific toolchain. Use a compatible Swift 6.
 <details>
 <summary>NixOS (x86-64)</summary>
 
-With flakes enabled, run this from the Darwinless checkout. Nix fetches xtool 2 and CocoaPods on the first run and puts both on `PATH` inside the build environment.
+With flakes enabled, run this from the Darwinless checkout. On the first run, Nix fetches Swift 6.4 with its Clang and LLVM tools, xtool 2, and CocoaPods. All are available on `PATH` inside the build environment.
 
 ```sh
 nix run .
 ```
 
-Extract the x86-64 Ubuntu 24.04 Swift 6.4 tarball and add its `usr/bin` directory to `PATH` inside the build environment. Then register the SDK from your Xcode archive with `xtool sdk install /path/to/Xcode.xip`. [Swift for Ubuntu 24.04](https://www.swift.org/install/linux/ubuntu/24_04/)
-
-You can also run an individual command from the checkout.
+Register the iPhoneOS SDK once from your Xcode archive. [Apple Developer Downloads](https://developer.apple.com/download/all/?q=Xcode)
 
 ```sh
+nix run . -- xtool sdk install /path/to/Xcode.xip
+```
+
+You can also run build commands directly from the checkout. Darwinless finds the bundled tools on `PATH`.
+
+```sh
+nix run . -- swift --version
 nix run . -- xtool --version
 nix run . -- pod --version
-nix run . -- python3 darwinless.py --help
+nix run . -- python3 darwinless.py build out/xcode out/Game.ipa --lean-xcode-copy
 ```
 
 </details>
