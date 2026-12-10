@@ -6,6 +6,27 @@
     let
       system = "x86_64-linux";
       pkgs = nixpkgs.legacyPackages.${system};
+      xtoolVersion = "2.0.0-beta.2";
+      xtoolImage = pkgs.appimageTools.extract {
+        pname = "xtool";
+        version = xtoolVersion;
+        src = pkgs.fetchurl {
+          url = "https://github.com/xtool-org/xtool/releases/download/${xtoolVersion}/xtool-x86_64.AppImage";
+          hash = "sha256-US/OKZ1IsMWee9Mnh6B+zQGNYaUp7Rd1e5AZ1wmmZ/0=";
+        };
+      };
+      # Run the extracted AppImage in the existing FHS environment.
+      xtool = pkgs.writeShellScriptBin "xtool" ''
+        exec ${xtoolImage}/usr/bin/xtool "$@"
+      '';
+      # CocoaPods can resolve and integrate pods on Linux without Xcode.
+      cocoapods = pkgs.cocoapods.override {
+        bundlerApp = args: pkgs.bundlerApp (args // {
+          meta = args.meta // {
+            platforms = args.meta.platforms ++ pkgs.lib.platforms.linux;
+          };
+        });
+      };
       launch = pkgs.writeShellScript "darwinless-command" ''
         if [ "$#" -eq 0 ]; then
           exec bash
@@ -16,7 +37,7 @@
         name = "darwinless-fhs";
         targetPkgs = p: with p; [
           bashInteractive coreutils findutils gnugrep gnused gawk git curl cacert
-          python312 ruby ccache pkg-config gnumake stdenv.cc stdenv.cc.cc glibc.dev linuxHeaders
+          python312 ruby cocoapods xtool ccache pkg-config gnumake stdenv.cc stdenv.cc.cc glibc.dev linuxHeaders
           unzip zip xz zstd file rsync which
           alsa-lib libpulseaudio dbus expat fontconfig freetype gdk-pixbuf glib gtk3 icu
           libglvnd libdrm libunwind libedit libxml2 libxslt libjpeg libpng

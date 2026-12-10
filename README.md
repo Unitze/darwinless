@@ -20,7 +20,7 @@ Darwinless turns Unity's exported iOS Xcode project into an ARM64 IPA. It compil
 - To export from Unity, use Unity 6.3 with iOS Build Support and an active Unity license. You can export with the Windows Editor and build the exported project in WSL.
 - Install CocoaPods for projects with a `Podfile`, and provide Linux-compatible `actool` or `ibtool` when your project's resources require them. If `ccache` is on `PATH`, Darwinless reuses compiled IL2CPP objects across builds.
 
-Open your distribution below to set up the build environment, then install xtool and register the iPhoneOS SDK in that environment.
+Open your distribution below to set up the build environment and register the iPhoneOS SDK.
 
 <details>
 <summary>Ubuntu 24.04 / 26.04 and Debian 13 (including WSL)</summary>
@@ -68,20 +68,28 @@ Swift.org does not publish an Arch-specific toolchain. Use a compatible Swift 6.
 <details>
 <summary>NixOS (x86-64)</summary>
 
-With flakes enabled, run this from the Darwinless checkout to open the provided build environment.
+With flakes enabled, run this from the Darwinless checkout. Nix fetches xtool 2 and CocoaPods on the first run and puts both on `PATH` inside the build environment.
 
 ```sh
 nix run .
 ```
 
-For a single command, use `nix run . -- python3 darwinless.py --help`. Inside the build environment, extract the x86-64 Ubuntu 24.04 Swift 6.4 tarball and add its `usr/bin` directory to `PATH`. Then follow the xtool and SDK steps below. [Swift for Ubuntu 24.04](https://www.swift.org/install/linux/ubuntu/24_04/)
+Extract the x86-64 Ubuntu 24.04 Swift 6.4 tarball and add its `usr/bin` directory to `PATH` inside the build environment. Then register the SDK from your Xcode archive with `xtool sdk install /path/to/Xcode.xip`. [Swift for Ubuntu 24.04](https://www.swift.org/install/linux/ubuntu/24_04/)
+
+You can also run an individual command from the checkout.
+
+```sh
+nix run . -- xtool --version
+nix run . -- pod --version
+nix run . -- python3 darwinless.py --help
+```
 
 </details>
 
 <details>
 <summary>xtool 2 and iPhoneOS SDK</summary>
 
-Install the xtool 2.0 beta AppImage for your architecture. This release supports the `.xcodeproj` and `.xcworkspace` formats exported by Unity. [xtool 2.0 beta 2 release](https://github.com/xtool-org/xtool/releases/tag/2.0.0-beta.2)
+If your environment does not provide xtool, install its 2.0 beta AppImage for your architecture. This release supports the `.xcodeproj` and `.xcworkspace` formats exported by Unity. [xtool 2.0 beta 2 release](https://github.com/xtool-org/xtool/releases/tag/2.0.0-beta.2)
 
 ```sh
 curl -fsSLo xtool.AppImage \
@@ -103,6 +111,8 @@ xtool sdk install /path/to/Xcode.xip
 
 <details>
 <summary>CocoaPods (for projects with a Podfile)</summary>
+
+If `pod` is already available in your build environment, skip this installation.
 
 ```sh
 gem install --user-install cocoapods
